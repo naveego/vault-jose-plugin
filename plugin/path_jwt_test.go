@@ -9,14 +9,14 @@ import (
 
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
-	jose "github.com/go-jose/go-jose/v4"
 
 	//	. "github.com/naveego/vault-jose-plugin/plugin"
 
-	"github.com/SermoDigital/jose/jws"
+	jose "github.com/go-jose/go-jose/v4"
+	"github.com/go-jose/go-jose/v4/jwt"
 
 	"github.com/hashicorp/vault/sdk/logical"
-	logicaltest "github.com/hashicorp/vault/helper/testhelpers/logical"
+	"github.com/naveego/vault-jose-plugin/plugin/internal/logicaltest"
 )
 
 const (
@@ -78,13 +78,15 @@ var _ = Describe("PathIssue", func() {
 			Expect(resp.Data).To(HaveKeyWithValue("token", BeAssignableToTypeOf("")))
 
 			token := resp.Data["token"].(string)
-			jwt, err := jws.ParseJWT([]byte(token))
+			parsed, err := jwt.ParseSigned(token, []jose.SignatureAlgorithm{jose.HS256})
 			Expect(err).ToNot(HaveOccurred())
+			claims := map[string]interface{}{}
+			Expect(parsed.UnsafeClaimsWithoutVerification(&claims)).To(Succeed())
 
 			fiveMinutesAgo := time.Now().Add(-5 * time.Minute)
-			Expect(jwt.Claims()).To(
+			Expect(claims).To(
 				And(
-					HaveKeyWithValue("aud", ContainElement("test-audience")),
+					HaveKeyWithValue("aud", "test-audience"),
 					HaveKeyWithValue("sub", roleData["sub"]),
 					HaveKeyWithValue("iss", roleData["iss"]),
 					HaveKeyWithValue(customClaimTye, customClaimValue),
@@ -187,11 +189,6 @@ func testAccValidateJWT(roleName string, token *string, expectValid bool) logica
 			"name": roleName,
 		},
 		PreFlight: func(req *logical.Request) error {
-
-			jwt, err := jws.ParseJWT([]byte(*token))
-			Expect(err).ToNot(HaveOccurred())
-			exp, _ := jwt.Claims().Expiration()
-			fmt.Printf("token expires: %s", exp)
 
 			req.Data["token"] = *token
 			return nil

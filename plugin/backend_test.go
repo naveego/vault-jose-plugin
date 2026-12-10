@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/hashicorp/vault/sdk/logical"
-	logicaltest "github.com/hashicorp/vault/helper/testhelpers/logical"
+	"github.com/naveego/vault-jose-plugin/plugin/internal/logicaltest"
 
 	jose "github.com/go-jose/go-jose/v4"
 	"github.com/go-jose/go-jose/v4/json"

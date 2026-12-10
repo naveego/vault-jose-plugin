@@ -11,7 +11,7 @@ import (
 	. "github.com/naveego/vault-jose-plugin/plugin"
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
-	. "github.com/onsi/gomega/types"
+	gomegatypes "github.com/onsi/gomega/types"
 )
 
 func testKeySetStorageEntry(alg string) (*KeySetStorageEntry, jose.JSONWebKey) {
@@ -81,7 +81,7 @@ var _ = Describe("CreateJWTToken", func() {
 			actualBytes, err := CreateJWTToken(t, r, k)
 			Expect(err).ToNot(HaveOccurred())
 
-			actual, err := jwt.ParseSigned(string(actualBytes))
+			actual, err := jwt.ParseSigned(string(actualBytes), []jose.SignatureAlgorithm{jose.SignatureAlgorithm(k.Algorithm)})
 			Expect(err).ToNot(HaveOccurred())
 			if k.Algorithm == string(jose.HS256) {
 				Expect(actual.Claims(k, &claims, &privateClaims)).To(Succeed())
@@ -140,7 +140,7 @@ var _ = Describe("CreateJWTToken", func() {
 			actualBytes, err := CreateJWTToken(t, r, k)
 			Expect(err).ToNot(HaveOccurred())
 
-			actual, err := jwt.ParseSigned(string(actualBytes))
+			actual, err := jwt.ParseSigned(string(actualBytes), []jose.SignatureAlgorithm{jose.SignatureAlgorithm(k.Algorithm)})
 			Expect(err).ToNot(HaveOccurred())
 
 			Expect(actual.Claims(k.Key, &claims, &privateClaims)).To(Succeed())
@@ -173,7 +173,7 @@ var _ = Describe("CreateJWTToken", func() {
 			}, role, key)
 
 			Expect(claims.Validate(jwt.Expected{
-				Audience: []string{role.Audience},
+				AnyAudience: jwt.Audience{role.Audience},
 				Subject:  role.Subject,
 				Issuer:   role.Issuer,
 				Time:     time.Now(),
@@ -251,7 +251,7 @@ var _ = Describe("CreateJWTToken", func() {
 
 })
 
-func BeFloatTimestampCloseTo(t time.Time, threshold ...time.Duration) GomegaMatcher {
+func BeFloatTimestampCloseTo(t time.Time, threshold ...time.Duration) gomegatypes.GomegaMatcher {
 	return WithTransform(func(i float64) time.Time {
 		return time.Unix(int64(i), 0)
 	}, BeTemporally("~", t, threshold...))

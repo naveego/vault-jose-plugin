@@ -11,7 +11,7 @@ import (
 	. "github.com/naveego/vault-jose-plugin/plugin"
 	. "github.com/onsi/ginkgo"
 	. "github.com/onsi/gomega"
-	. "github.com/onsi/gomega/types"
+	gomegatypes "github.com/onsi/gomega/types"
 )
 
 func TestPlugin(t *testing.T) {
@@ -72,7 +72,7 @@ func createRole(b logical.Backend, storage logical.Storage, data map[string]inte
 	return resp, err
 }
 
-func HaveLogicalError() GomegaMatcher {
+func HaveLogicalError() gomegatypes.GomegaMatcher {
 	return WithTransform(func(resp *logical.Response) error {
 		return resp.Error()
 	}, HaveOccurred())
